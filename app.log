@@ -1,0 +1,4 @@
+{"time":"2026-12-10T16:21:13.829571773Z","level":"DEBUG","source":{"function":"main.main","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":21},"msg":"This is Debug"}
+{"time":"2026-12-10T16:21:13.829734029Z","level":"INFO","source":{"function":"main.main","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":22},"msg":"service booted","workers":4,"env":"prod"}
+{"time":"2026-12-10T16:21:13.829751871Z","level":"WARN","source":{"function":"main.main","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":23},"msg":"cache miss","key":"session:42"}
+{"time":"2026-12-10T16:21:13.829763683Z","level":"ERROR","source":{"function":"main.main","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":24},"msg":"db query failed","table":"orders","err":"timeout"}
