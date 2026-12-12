@@ -17,12 +17,8 @@ func main() {
 	}
 
 	defer closer.Close()
-
-	logger.Debug("This is Debug", nil)
-	logger.Info("service booted", map[string]any{"env": "prod", "workers": 4})
-	logger.Warn("cache miss", map[string]any{"key": "session:42"})
-	logger.Error("db query failed", map[string]any{"table": "orders", "err": "timeout"})
-
+	logger.Debug("Successfully Started MCP Server at Port :8080", nil)
+	
 	// Creating the MCP Server
 	mux_server := http.NewServeMux()
 	// Running the Server
@@ -32,5 +28,4 @@ func main() {
 		})
 	}
 
-	logger.Debug("Successfully Started MCP Server at Port :8080", nil)
 }
