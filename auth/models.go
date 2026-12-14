@@ -7,9 +7,14 @@ const (
 )
 
 // Access for the Roles
-var rbac_map = map[string][]string{
+var RBAC = map[string][]string{
 	"admin": []string{"read", "write"},
 	"viewer": []string{"viewer"},
 }
 
-// 
+// This model keeps the data provided by the requesting entity
+type Principal struct{
+	ID			string
+	Role 		string
+	Permissions map[string]bool
+}
