@@ -60,14 +60,14 @@ func RequestAuthorization(db *sql.DB) func(http.Handler) http.Handler{
 			
 			// Verifying Token Exists
 			rec, found, err := dbtools.GetKeybyRawToken(r.Context(), db, raw_token)
-
+			
 			if err != nil{
 				if errors.Is(err, sql.ErrNoRows){
 					logger.Error("Unknown: API Key Not Found", map[string]any{"path": r.URL.Path})
 					http.Error(w, "unauthorized", http.StatusUnauthorized)
 					return
 				}
-
+				
 				logger.Error("Internal Database Lookup Error", map[string]any{
 					"error": err,
 					"path": r.URL.Path,
@@ -83,7 +83,10 @@ func RequestAuthorization(db *sql.DB) func(http.Handler) http.Handler{
 					"subject_id": rec.Subject_ID,
 					"revoked": rec.Revoked,
 				})
-
+				http.Error(w, "forbidden", http.StatusForbidden)
+				return
+				
+			}
 			// Checking if API Key IS EXPIRED
 			if rec.Expires_at.Valid && time.Now().After(rec.Expires_at.Time){
 				logger.Warn("API Key Expired", map[string]any{
@@ -91,6 +94,8 @@ func RequestAuthorization(db *sql.DB) func(http.Handler) http.Handler{
 					"expires_at": rec.Expires_at,
 					"revoked": rec.Revoked,
 				})
+				http.Error(w, "forbidden", http.StatusForbidden)
+				return
 			}
 
 			// Creating and Putting the Principal Object in Context
@@ -98,7 +103,6 @@ func RequestAuthorization(db *sql.DB) func(http.Handler) http.Handler{
 			ctx := context.WithValue(r.Context(), principalKey, principal)
 			next.ServeHTTP(w, r.WithContext(ctx))
 
-			}
 		})
 	}
 }
@@ -126,6 +130,8 @@ func RequestPermission(perm string) func(http.Handler) http.Handler{
 					"permissions": principal.Permissions,
 					"path": r.URL.Path,
 				})
+				http.Error(w, "unauthorized", http.StatusForbidden)
+				return 
 			}
 
 			next.ServeHTTP(w, r)

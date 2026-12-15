@@ -1,4 +1,0 @@
-{"time":"2026-12-15T09:53:26.237842941Z","level":"INFO","source":{"function":"castillio/db_tools.InitDBSchema","file":"/home/programmerrez/Projects/OS_MCP/db_tools/db.go","line":61},"msg":"Initializing Schema for Database"}
-{"time":"2026-12-15T09:53:26.238123724Z","level":"INFO","source":{"function":"main.main.func1","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":97},"msg":"Successfully Started MCP Server at Port :8080"}
-{"time":"2026-12-15T09:54:48.182529121Z","level":"INFO","source":{"function":"main.main","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":108},"msg":"Shutdown Signal Recieved"}
-{"time":"2026-12-15T09:54:48.182886919Z","level":"ERROR","source":{"function":"main.main.func1","file":"/home/programmerrez/Projects/OS_MCP/main/main.go","line":99},"msg":"HTTP Error Occurred","error":"http: Server closed"}

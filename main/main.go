@@ -30,7 +30,16 @@ func initCastillio(path string) Castillio{
 		logger.Error("Unable to Initialize Database", map[string]any{
 			"error": err,
 		})
-		os.Exit(1)
+		// os.Exit(1)
+	}
+
+	// Initializing with Admin Key
+	err = dbtools.InsertAPIKey(ctx, db, "admin", "adminI", "admin-1", nil)
+	if err != nil{
+		logger.Error("Unable to Initialize Admin Credentials", map[string]any{
+			"error": err,
+		})
+		// os.Exit(1)
 	}
 
 	return Castillio{
@@ -50,11 +59,11 @@ func main() {
 	defer stop()
 	
 	// Initializing Logger
-	closer, err := logger.Init("app.log", "debug")
+	closer, err := logger.Init("apps.log", "debug")
 	
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "logger init failed: %v\n", err)
-		os.Exit(1)
+		// os.Exit(1)
 	}
 
 	defer closer.Close()
@@ -78,7 +87,7 @@ func main() {
 	// 2. InsertKey Endpoint
 	mux_server.Handle("POST /insert_key",
 		auth.RequestAuthorization(castillio.db)(
-			auth.RequestPermission("admin")(
+			auth.RequestPermission("write")(
 				castillio.InsertTokenKey(),
 			),
 		),
