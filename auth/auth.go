@@ -22,12 +22,13 @@ const principalKey ctxKey = "principal_key"
 func buildPrincipalObject(rec db.APIKeyDetails) Principal{
 	// Adding Given Permission
 	perms := make(map[string]bool)
-	for _, p := range RBAC[rec.Role]{
+	// role, ok := rec.Role.(string)
+	for _, p := range RBAC[Role(rec.Role)]{
 		perms[p] = true
 	}
 	return Principal{
 		ID: rec.Subject_ID,
-		Role: rec.Role,
+		Role: Role(rec.Role),
 		Permissions: perms,
 	}
 }
@@ -101,7 +102,7 @@ func RequestAuthorization(db *sql.DB) func(http.Handler) http.Handler{
 		})
 	}
 }
-
+// This handler function is used for verifying permission for operations
 func RequestPermission(perm string) func(http.Handler) http.Handler{
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -117,6 +118,7 @@ func RequestPermission(perm string) func(http.Handler) http.Handler{
 				return
 			}
 
+			// See if permissions are provided for principal
 			if !principal.Permissions[perm]{
 				logger.Warn("Insufficient Role Permissions", map[string]any{
 					"subject_id": principal.ID,

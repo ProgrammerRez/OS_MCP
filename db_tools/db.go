@@ -9,9 +9,9 @@ import (
 	"fmt"
 	"time"
 
-	"castillio/logger"
-
 	_ "modernc.org/sqlite"
+
+	"castillio/logger"
 )
 
 // Creating a struct for API Record
