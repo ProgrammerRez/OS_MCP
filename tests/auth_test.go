@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"reflect"
 	"testing"
+	"time"
 
 	auth "castillio/auth"
 	"castillio/logger"
@@ -44,6 +45,57 @@ func TestAuthFunctions(t *testing.T){
 			ExpectedOutput: nil,
 			ExpectedError: false,
 
+		},
+
+				{
+			Name: "Duplicate",
+			Endpoint: "/insert_key",
+			Request: "POST",
+			Input: map[string]any{"token_key_struct": 
+				auth.InsertKeyStruct{
+					Role: "user",
+					SubjectID: "user1",
+					TokenKey: "user1-key",
+					ExpiresAt: sql.NullTime{Valid: false},
+				}},
+			AuthToken: "admin-1",
+			ExpectedOutput: nil,
+			ExpectedError: true,
+
+		},
+
+		{
+			Name: "Error Test No Admin Permissions",
+			Endpoint: "/insert_key",
+			Request: "POST",
+			Input: map[string]any{"token_key_struct": 
+				auth.InsertKeyStruct{
+					Role: "user2",
+					SubjectID: "user2",
+					TokenKey: "user2-key",
+					ExpiresAt: sql.NullTime{Valid: false},
+				}},
+			AuthToken: "user1",
+			ExpectedOutput: nil,
+			ExpectedError: true,
+		},
+
+		{
+			Name: "Error Test No Admin Permissions + Time Test",
+			Endpoint: "/insert_key",
+			Request: "POST",
+			Input: map[string]any{"token_key_struct": 
+				auth.InsertKeyStruct{
+					Role: "user2",
+					SubjectID: "user2",
+					TokenKey: "user2-key",
+					ExpiresAt: sql.NullTime{
+						Time: time.Date(2027, time.March, 25, 16, 26, 0, 0, time.Local),
+						Valid: true},
+				}},
+			AuthToken: "user1",
+			ExpectedOutput: nil,
+			ExpectedError: true,
 		},
 
 	}

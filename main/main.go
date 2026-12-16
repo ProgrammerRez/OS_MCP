@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -21,6 +22,7 @@ type Castillio struct{
 	db		*sql.DB
 }
 
+
 func initCastillio(path string) Castillio{
 	logger.Info("Initializing Castillio....", nil)
 	ctx := context.Background()
@@ -30,16 +32,30 @@ func initCastillio(path string) Castillio{
 		logger.Error("Unable to Initialize Database", map[string]any{
 			"error": err,
 		})
-		// os.Exit(1)
+		os.Exit(1)
+	}
+
+	// Initializing Database Schema
+	if err := dbtools.InitDBSchema(ctx, db); err != nil{
+		logger.Error("Unable to Initialize Database Schema", map[string]any{
+			"error": err,
+		})
+		os.Exit(1)
 	}
 
 	// Initializing with Admin Key
 	err = dbtools.InsertAPIKey(ctx, db, "admin", "adminI", "admin-1", nil)
 	if err != nil{
-		logger.Error("Unable to Initialize Admin Credentials", map[string]any{
-			"error": err,
-		})
-		// os.Exit(1)
+		if errors.Is(err, dbtools.ErrorDuplicateKey){
+			logger.Warn("Admin Key Already Present", map[string]any{
+				"subject_id": "admin-I",
+			})
+		}else{
+			logger.Error("Unable to Initialize Admin Credentials", map[string]any{
+				"error": err,
+			})
+			os.Exit(1)
+		}
 	}
 
 	return Castillio{
@@ -49,11 +65,6 @@ func initCastillio(path string) Castillio{
 }
 
 func main() {
-
-	// Initializing Castillio
-	castillio := initCastillio("app.db")
-	defer castillio.db.Close()
-
 	// Monitoring for Clean Server Shutdown
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -65,15 +76,13 @@ func main() {
 		fmt.Fprintf(os.Stderr, "logger init failed: %v\n", err)
 		// os.Exit(1)
 	}
-
+	
 	defer closer.Close()
 	
-	// Initializing Database Schema
-	if err := dbtools.InitDBSchema(context.Background(), castillio.db); err != nil{
-		logger.Error("Unable to Initialize Database Schema", map[string]any{
-			"error": err,
-		})
-	}
+	// Initializing Castillio
+	castillio := initCastillio("app.db")
+	defer castillio.db.Close()
+	
 	
 	// Creating the MCP Server
 	mux_server := http.NewServeMux()

@@ -7,6 +7,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -24,6 +25,10 @@ type APIKeyDetails struct {
 	Subject_ID string
 	Expires_at sql.NullTime
 }
+
+
+// Custom Error for Duplicate Keys
+var ErrorDuplicateKey error = errors.New("duplicate-key")
 
 // This function will encode the token strings
 func encodeTokenString(token string) string {
@@ -90,6 +95,10 @@ func InsertAPIKey(ctx context.Context,
 
 	_, err := db.ExecContext(ctx, query, encodeTokenString(token_string), role, subject_id, expires_at)
 	if err != nil {
+		if strings.Contains(err.Error(), "UNIQUE constraint failed"){
+			logger.Error("Unique Constraint Failed", nil)
+			return fmt.Errorf("%w: %v", ErrorDuplicateKey, err)
+		}
 		logger.Error("Unexpected Error Occurred When Adding API Key", map[string]any{"error": err})
 		return err
 	}
