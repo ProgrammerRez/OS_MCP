@@ -64,3 +64,38 @@ func (c *Castillio) InsertTokenKey() http.Handler{
 		}
 	})
 }
+
+// This function lists all the access api keys
+func (c *Castillio) ListTokenKeys() http.Handler{
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		logger.Info("Fetching List of Row Keys", map[string]any{
+			"path": r.URL.Path,
+		})
+
+		// Then fetch the API Key Details
+		details, err := dbtools.ListRows(c.ctx, c.db)
+		if err != nil{
+			logger.Error("Unexpected Error Occurred While Fetching API Key Details", map[string]any{
+				"path": r.URL.Path,
+				"error": err,
+			})
+
+			http.Error(w, "Unexpected Error Occurred While Fetching API Key Details", http.StatusInternalServerError)
+			return
+		}
+
+		// Returning the Response
+		data, err := json.Marshal(details)
+		if err != nil{
+			logger.Error("Unexpected Marshalling Error", map[string]any{
+				"path": r.URL.Path,
+				"error": err,
+			})
+			http.Error(w, "Unexpected Marshalling Error", http.StatusInternalServerError)
+		}
+		
+		// Writing the data
+		w.WriteHeader(200)
+		w.Write(data)
+	})
+}

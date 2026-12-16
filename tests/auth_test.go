@@ -8,6 +8,7 @@ import (
 	"time"
 
 	auth "castillio/auth"
+	dbtools "castillio/db_tools"
 	"castillio/logger"
 )
 
@@ -19,6 +20,7 @@ type TestingStruct struct{
 	Input 			map[string]any
 	AuthToken		string
 	ExpectedOutput	any
+	ExpectedType	reflect.Type
 	ExpectedError	bool
 }
 
@@ -43,6 +45,7 @@ func TestAuthFunctions(t *testing.T){
 				}},
 			AuthToken: "admin-1",
 			ExpectedOutput: nil,
+			ExpectedType: nil,
 			ExpectedError: false,
 
 		},
@@ -60,6 +63,7 @@ func TestAuthFunctions(t *testing.T){
 				}},
 			AuthToken: "admin-1",
 			ExpectedOutput: nil,
+			ExpectedType: nil,
 			ExpectedError: true,
 
 		},
@@ -77,6 +81,7 @@ func TestAuthFunctions(t *testing.T){
 				}},
 			AuthToken: "user1",
 			ExpectedOutput: nil,
+			ExpectedType: nil,
 			ExpectedError: true,
 		},
 
@@ -95,6 +100,41 @@ func TestAuthFunctions(t *testing.T){
 				}},
 			AuthToken: "user1",
 			ExpectedOutput: nil,
+			ExpectedType: nil,
+			ExpectedError: true,
+		},
+
+		{
+			Name: "List Keys Test",
+			Endpoint: "/list_keys",
+			Request: "POST",
+			Input:nil,
+			AuthToken: "admin-1",
+			ExpectedOutput: nil,
+			ExpectedType: reflect.TypeOf([]dbtools.APIKeyDetails{}),
+			ExpectedError: false,
+		},
+
+
+		{
+			Name: "Error List Keys Auth Test",
+			Endpoint: "/list_keys",
+			Request: "POST",
+			Input:nil,
+			AuthToken: "user-1",
+			ExpectedOutput: nil,
+			ExpectedType: nil,
+			ExpectedError: true,
+		},
+
+		{
+			Name: "Error List Keys Permission Test",
+			Endpoint: "/list_keys",
+			Request: "POST",
+			Input:nil,
+			AuthToken: "user1-key",
+			ExpectedOutput: nil,
+			ExpectedType: nil,
 			ExpectedError: true,
 		},
 
@@ -165,6 +205,42 @@ func runTests(t *testing.T, tests []TestingStruct){
 						"expected": test.ExpectedOutput,
 					})
 					t.Fatal("Result Mismatch")
+				}
+			}
+
+			// Checking for Expected Type
+			if test.ExpectedType != nil{
+
+				var converted any
+				if data != nil{
+					jsonbytes, err := json.Marshal(data)
+					if err != nil{
+						logger.Error("Marshalling Error", map[string]any{
+							"name": test.Name,
+							"error": err,
+						})
+						t.Fatal("Marshalling Error")
+					}
+					val := reflect.New(test.ExpectedType)
+					if err := json.Unmarshal(jsonbytes, val.Interface());err != nil{
+						logger.Error("Unmarshalling Error", map[string]any{
+							"name": test.Name,
+							"expected": test.ExpectedType,
+							"error": err,
+						})
+						t.Fatal("Unmarshalling Error")
+					}
+					converted = val.Elem().Interface()
+				}
+
+				actual_type := reflect.TypeOf(converted)
+				if actual_type != test.ExpectedType{
+					logger.Error("Type Mismatch", map[string]any{
+						"name": test.Name,
+						"expected": test.ExpectedType,
+						"got": actual_type,
+					})
+					t.Fatal("Type Mismatch")
 				}
 			}
 		})

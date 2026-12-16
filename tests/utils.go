@@ -96,10 +96,9 @@ func GetEndpoint(endpoint, request, auth_token string, data map[string]any) (any
 		// Sending the POST Request
 		form , buildErr := buildForm(data)
 		if buildErr != nil{
-			logger.Error("Form Building Error", map[string]any{
+			logger.Warn("Form Building Error", map[string]any{
 				"error": buildErr,
 			})
-			return nil, buildErr
 		}
 		
 		req, err = http.NewRequest(http.MethodPost, url_path, form)

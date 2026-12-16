@@ -101,6 +101,13 @@ func main() {
 			),
 		),
 	)
+	// 3. List Rows Endpoint
+	mux_server.Handle("POST /list_keys",
+		auth.RequestAuthorization(castillio.db)(
+			auth.RequestPermission("write")(
+				castillio.ListTokenKeys(),
+			),
+		))
 	
 	// Running the Server
 	srv := &http.Server{

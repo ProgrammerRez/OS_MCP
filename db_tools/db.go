@@ -18,12 +18,12 @@ import (
 // Creating a struct for API Record
 
 type APIKeyDetails struct {
-	ID         int
-	KeyHash    string
-	Revoked    bool
-	Role       string
-	Subject_ID string
-	Expires_at sql.NullTime
+	ID         int			`json:"id"`
+	KeyHash    string		`json:"key_hash"`
+	Revoked    bool			`json:"revoked"`
+	Role       string		`json:"role"`
+	Subject_ID string		`json:"subject_id"`
+	Expires_at sql.NullTime	`json:"expires_at"`
 }
 
 
